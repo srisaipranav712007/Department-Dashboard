@@ -30,6 +30,12 @@ api.interceptors.response.use(
   response => response,
   error => {
     const url = error.config?.url || '';
+
+    // For auth endpoints, let the error propagate so AuthContext can handle local fallback
+    if (url.includes('/auth/')) {
+      return Promise.reject(error);
+    }
+
     console.warn(`[API Network Note] ${url} failed or offline, serving rich local dataset.`);
 
     // Mock router fallback
