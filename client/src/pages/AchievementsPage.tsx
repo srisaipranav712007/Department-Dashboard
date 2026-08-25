@@ -239,6 +239,7 @@ export const AchievementsPage: React.FC = () => {
           <Select
             options={[
               { value: 'ALL', label: 'All Categories' },
+              { value: 'INTERNSHIP', label: 'Internships' },
               { value: 'HACKATHON', label: 'Hackathons' },
               { value: 'CODING', label: 'Coding Contests' },
               { value: 'RESEARCH', label: 'Research Papers' },
@@ -397,6 +398,7 @@ export const AchievementsPage: React.FC = () => {
             <Select
               label="Category"
               options={[
+                { value: 'INTERNSHIP', label: 'Internship' },
                 { value: 'HACKATHON', label: 'Hackathon' },
                 { value: 'CODING', label: 'Coding Contest' },
                 { value: 'RESEARCH', label: 'Research Paper / Symposium' },
