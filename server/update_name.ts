@@ -1,0 +1,1 @@
+import { PrismaClient } from '@prisma/client'; const prisma = new PrismaClient(); prisma.user.update({ where: { email: 'csma@gmail.com' }, data: { name: 'Naveen' } }).then(() => console.log('Done')).finally(()=> prisma.$disconnect());

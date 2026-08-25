@@ -1,0 +1,339 @@
+// Prisma schema for Real-Time CSM Department Analytics & Management System
+
+datasource db {
+  provider = "mongodb"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id             String    @id @default(auto()) @map("_id") @db.ObjectId
+  email          String    @unique
+  passwordHash   String
+  name           String
+  role           String    @default("FACULTY") // ADMIN_HOD, FACULTY, MANAGEMENT
+  department     String    @default("Computer Science & Mathematics")
+  avatar         String?
+  phone          String?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  faculty        Faculty?
+  notifications  Notification[]
+  auditLogs      AuditLog[]
+}
+
+model Faculty {
+  id               String    @id @default(auto()) @map("_id") @db.ObjectId
+  facultyId        String    @unique // e.g. "FAC-CSM-01"
+  name             String
+  designation      String    // Professor, Associate Professor, Assistant Professor, HOD
+  qualification    String    // Ph.D., M.Tech, M.Sc.
+  specialization   String    // AI/ML, Cryptography, Data Science, Quantum Computing, etc.
+  email            String    @unique
+  phone            String?
+  joiningDate      DateTime
+  experienceYears  Float     @default(0)
+  department       String    @default("Computer Science & Mathematics")
+  bio              String?
+  officeRoom       String?
+  avatar           String?
+  userId           String?   @unique @db.ObjectId
+  user             User?     @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  activities       FacultyActivity[]
+  publications     Publication[]
+  researchProjects ResearchProject[]
+  laboratories     Laboratory[]
+  labUsages        LabUsage[]
+  events           DepartmentEvent[]
+  criteria         AccreditationCriterion[]
+  kpis             KPI[]
+
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+}
+
+model FacultyActivity {
+  id             String    @id @default(auto()) @map("_id") @db.ObjectId
+  facultyId      String    @db.ObjectId
+  faculty        Faculty   @relation(fields: [facultyId], references: [id], onDelete: Cascade)
+  title          String
+  type           String    // FDP_ATTENDED, FDP_CONDUCTED, WORKSHOP, CONFERENCE, SEMINAR, CERTIFICATION, GUEST_LECTURE, MENTORING, ADMINISTRATIVE, INDUSTRY_INTERACTION, RESEARCH
+  role           String?   // Participant, Speaker, Session Chair, Coordinator, Organizer, Mentor
+  organization   String
+  venue          String?
+  startDate      DateTime
+  endDate        DateTime?
+  academicYear   String    @default("2025-26")
+  semester       String?   // ODD, EVEN, SEM_1 .. SEM_8
+  certificateUrl String?
+  status         String    @default("COMPLETED") // COMPLETED, ONGOING, UPCOMING
+  description    String?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+}
+
+model Student {
+  id               String    @id @default(auto()) @map("_id") @db.ObjectId
+  studentId        String    @unique // e.g. "STU-2024-001"
+  rollNumber       String    @unique // e.g. "21CSM001"
+  name             String
+  email            String    @unique
+  phone            String?
+  year             Int       // 1, 2, 3, 4
+  semester         Int       // 1, 2, 3, 4, 5, 6, 7, 8
+  section          String    @default("A") // "A", "B"
+  batch            String    // "2021-2025", "2022-2026", "2023-2027", "2024-2028"
+  cgpa             Float     @default(0.0)
+  attendancePct    Float     @default(85.0)
+  internshipStatus String    @default("NOT_STARTED") // COMPLETED, PURSUING, NOT_STARTED
+  placementStatus  String    @default("NOT_PLACED")  // PLACED, NOT_PLACED, HIGHER_STUDIES, NOT_ELIGIBLE
+  avatar           String?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  achievements     Achievement[]
+  publications     Publication[]
+  placements       Placement[]
+}
+
+model Achievement {
+  id             String    @id @default(auto()) @map("_id") @db.ObjectId
+  studentId      String    @db.ObjectId
+  student        Student   @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  title          String
+  category       String    // ACADEMIC, HACKATHON, CODING, RESEARCH, SPORTS, CULTURAL, INNOVATION, ENTREPRENEURSHIP, CERTIFICATION, INTERNSHIP
+  eventName      String
+  date           DateTime
+  level          String    // INSTITUTIONAL, STATE, NATIONAL, INTERNATIONAL
+  position       String    // FIRST, SECOND, THIRD, PARTICIPATION, FINALIST
+  organization   String
+  certificateUrl String?
+  description    String?
+  academicYear   String    @default("2025-26")
+  verified       Boolean   @default(true)
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+}
+
+model Publication {
+  id                  String    @id @default(auto()) @map("_id") @db.ObjectId
+  paperTitle          String
+  authors             String
+  facultyId           String?   @db.ObjectId
+  faculty             Faculty?  @relation(fields: [facultyId], references: [id], onDelete: SetNull)
+  studentId           String?   @db.ObjectId
+  student             Student?  @relation(fields: [studentId], references: [id], onDelete: SetNull)
+  journalOrConference String
+  publicationType     String    // JOURNAL, CONFERENCE, BOOK_CHAPTER, BOOK, PATENT
+  publicationYear     Int
+  academicYear        String    @default("2025-26")
+  doi                 String?
+  publisher           String?
+  indexing            String    // SCOPUS, WEB_OF_SCIENCE, UGC_CARE, IEEE, OTHER
+  citationCount       Int       @default(0)
+  publicationUrl      String?
+  documentUrl         String?
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+}
+
+model ResearchProject {
+  id             String    @id @default(auto()) @map("_id") @db.ObjectId
+  projectTitle   String
+  piFacultyId    String    @db.ObjectId
+  piFaculty      Faculty   @relation(fields: [piFacultyId], references: [id], onDelete: Cascade)
+  coPiNames      String?
+  domain         String    // AI/ML, Cryptography, Data Science, Quantum Computing, IoT, Bioinformatics
+  fundingAgency  String    // DST, SERB, AICTE, DRDO, ISRO, Industry, Institutional
+  grantAmount    Float     // In INR Lakhs or Currency
+  startDate      DateTime
+  endDate        DateTime?
+  academicYear   String    @default("2025-26")
+  status         String    @default("ACTIVE") // PROPOSED, APPROVED, ACTIVE, COMPLETED, CANCELLED
+  description    String?
+  documentUrl    String?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+}
+
+model Placement {
+  id                   String    @id @default(auto()) @map("_id") @db.ObjectId
+  studentId            String    @db.ObjectId
+  student              Student   @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  companyName          String
+  jobRole              String
+  packageLpa           Float     // LPA (Lakhs per Annum)
+  placementDate        DateTime
+  academicYear         String    @default("2025-26")
+  offerLetterUrl       String?
+  isInternshipIncluded Boolean   @default(false)
+  createdAt            DateTime  @default(now())
+  updatedAt            DateTime  @updatedAt
+}
+
+model Laboratory {
+  id                    String            @id @default(auto()) @map("_id") @db.ObjectId
+  labCode               String            @unique // e.g. "CSM-LAB-01"
+  labName               String            // Programming Lab, AI & Data Science Lab, etc.
+  location              String            // Block B, Room 301
+  capacity              Int               @default(60)
+  totalWorkstations     Int               @default(60)
+  availableHoursPerWeek Float             @default(40.0)
+  responsibleFacultyId  String?           @db.ObjectId
+  responsibleFaculty    Faculty?          @relation(fields: [responsibleFacultyId], references: [id], onDelete: SetNull)
+  equipmentList         String?           // JSON or comma separated
+  status                String            @default("OPERATIONAL") // OPERATIONAL, UNDER_MAINTENANCE
+
+  usages                LabUsage[]
+  maintenances          LabMaintenance[]
+
+  createdAt             DateTime          @default(now())
+  updatedAt             DateTime          @updatedAt
+}
+
+model LabUsage {
+  id              String      @id @default(auto()) @map("_id") @db.ObjectId
+  labId           String      @db.ObjectId
+  lab             Laboratory  @relation(fields: [labId], references: [id], onDelete: Cascade)
+  facultyId       String?     @db.ObjectId
+  faculty         Faculty?    @relation(fields: [facultyId], references: [id], onDelete: SetNull)
+  subjectName     String
+  studentBatch    String      // CSM 3rd Year Sec-A
+  scheduledDate   DateTime
+  startTime       String      // e.g. "09:00 AM"
+  endTime         String      // e.g. "12:00 PM"
+  actualHoursUsed Float       @default(3.0)
+  academicYear    String      @default("2025-26")
+  remarks         String?
+  createdAt       DateTime    @default(now())
+}
+
+model LabMaintenance {
+  id          String      @id @default(auto()) @map("_id") @db.ObjectId
+  labId       String      @db.ObjectId
+  lab         Laboratory  @relation(fields: [labId], references: [id], onDelete: Cascade)
+  issueTitle  String
+  description String?
+  reportedBy  String
+  reportedDate DateTime   @default(now())
+  resolvedDate DateTime?
+  status      String      @default("OPEN") // OPEN, IN_PROGRESS, RESOLVED
+  priority    String      @default("MEDIUM") // LOW, MEDIUM, HIGH, CRITICAL
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+}
+
+model DepartmentEvent {
+  id                   String    @id @default(auto()) @map("_id") @db.ObjectId
+  eventName            String
+  eventType            String    // WORKSHOP, SEMINAR, FDP, GUEST_LECTURE, HACKATHON, CONFERENCE, CULTURAL, TECHNICAL, INDUSTRY_INTERACTION
+  startDate            DateTime
+  endDate              DateTime?
+  venue                String
+  organizer            String    @default("CSM Department")
+  facultyCoordinatorId String?   @db.ObjectId
+  facultyCoordinator   Faculty?  @relation(fields: [facultyCoordinatorId], references: [id], onDelete: SetNull)
+  studentCoordinator   String?
+  participantsCount    Int       @default(0)
+  externalParticipants Int       @default(0)
+  description          String?
+  outcome              String?
+  coverImageUrl        String?
+  documentsUrl         String?
+  academicYear         String    @default("2025-26")
+  status               String    @default("COMPLETED") // UPCOMING, ONGOING, COMPLETED, CANCELLED
+  createdAt            DateTime  @default(now())
+  updatedAt            DateTime  @updatedAt
+}
+
+model AccreditationCriterion {
+  id                    String                  @id @default(auto()) @map("_id") @db.ObjectId
+  criterionNumber       String                  // e.g. "Criteria 1", "Criteria 2", ...
+  title                 String                  // Faculty Cadre Ratio, Teaching-Learning, etc.
+  category              String                  // FACULTY, STUDENTS, TEACHING_LEARNING, RESEARCH, PUBLICATIONS, ACHIEVEMENTS, PLACEMENTS, INFRASTRUCTURE, LABORATORIES, EVENTS, INDUSTRY_INTERACTION, ACADEMIC_RECORDS
+  requirement           String
+  responsibleFacultyId  String?                 @db.ObjectId
+  responsibleFaculty    Faculty?                @relation(fields: [responsibleFacultyId], references: [id], onDelete: SetNull)
+  requiredEvidenceCount Int                     @default(5)
+  uploadedEvidenceCount Int                     @default(0)
+  dueDate               DateTime
+  status                String                  @default("IN_PROGRESS") // COMPLETED, IN_PROGRESS, PENDING, CRITICAL
+  completionPercentage  Float                   @default(0.0)
+  remarks               String?
+
+  evidences             AccreditationEvidence[]
+
+  createdAt             DateTime                @default(now())
+  updatedAt             DateTime                @updatedAt
+}
+
+model AccreditationEvidence {
+  id           String                 @id @default(auto()) @map("_id") @db.ObjectId
+  criterionId  String                 @db.ObjectId
+  criterion    AccreditationCriterion @relation(fields: [criterionId], references: [id], onDelete: Cascade)
+  title        String
+  documentType String                 // PDF, EXCEL, IMAGE, DOC
+  fileUrl      String
+  uploadedBy   String
+  verified     Boolean                @default(false)
+  uploadedAt   DateTime               @default(now())
+}
+
+model KPI {
+  id                   String    @id @default(auto()) @map("_id") @db.ObjectId
+  kpiCode              String    @unique // e.g. "KPI_STUDENTS", "KPI_PUBLICATIONS"
+  name                 String
+  category             String    // ACADEMICS, RESEARCH, PLACEMENTS, INFRASTRUCTURE, FACULTY, ACCREDITATION
+  targetValue          Float
+  currentValue         Float
+  previousValue        Float     @default(0.0)
+  unit                 String    // "%", "Count", "LPA", "Hours"
+  academicYear         String    @default("2025-26")
+  semester             String?   // ALL, ODD, EVEN
+  responsibleFacultyId String?   @db.ObjectId
+  responsibleFaculty   Faculty?  @relation(fields: [responsibleFacultyId], references: [id], onDelete: SetNull)
+  status               String    @default("GOOD") // EXCELLENT, GOOD, WARNING, CRITICAL
+  weight               Float     @default(1.0)
+  lastCalculatedAt     DateTime  @default(now())
+  updatedAt            DateTime  @updatedAt
+}
+
+model Notification {
+  id        String    @id @default(auto()) @map("_id") @db.ObjectId
+  userId    String?   @db.ObjectId
+  user      User?     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title     String
+  message   String
+  category  String    @default("SYSTEM") // ACHIEVEMENT, PUBLICATION, PLACEMENT, EVENT, ACCREDITATION, KPI_ALERT, MAINTENANCE, RESEARCH, SYSTEM
+  type      String    @default("INFO")   // INFO, SUCCESS, WARNING, DANGER
+  read      Boolean   @default(false)
+  linkUrl   String?
+  createdAt DateTime  @default(now())
+}
+
+model AuditLog {
+  id        String    @id @default(auto()) @map("_id") @db.ObjectId
+  userId    String?   @db.ObjectId
+  user      User?     @relation(fields: [userId], references: [id], onDelete: SetNull)
+  userName  String    @default("System")
+  role      String    @default("ADMIN_HOD")
+  action    String    // CREATE, UPDATE, DELETE, LOGIN, UPLOAD, STATUS_CHANGE
+  module    String    // AUTH, FACULTY, STUDENTS, ACHIEVEMENTS, PUBLICATIONS, RESEARCH, PLACEMENTS, LABS, EVENTS, ACCREDITATION, KPIS
+  recordId  String?
+  details   String?
+  ipAddress String?
+  timestamp DateTime  @default(now())
+}
+
+model DepartmentSetting {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  key         String   @unique
+  value       String
+  description String?
+  updatedAt   DateTime @updatedAt
+}
