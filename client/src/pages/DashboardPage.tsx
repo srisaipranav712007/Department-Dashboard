@@ -65,6 +65,7 @@ export const DashboardPage: React.FC = () => {
 
   const stats = statsData;
   const analytics = analyticsData;
+  const overallKpiScore = stats?.overallKpiScore ?? 88.4;
 
   const COLORS = ['#6366f1', '#10b981', '#f59e0b', '#ec4899', '#8b5cf6', '#06b6d4'];
 
@@ -217,7 +218,7 @@ export const DashboardPage: React.FC = () => {
           {/* Department Overall Health Score Gauge (0-100) */}
           <div className="flex items-center gap-4 bg-white/10 backdrop-blur-md rounded-2xl p-4 border border-white/15 self-start md:self-auto shrink-0">
             <CircularGauge
-              percentage={stats?.overallKpiScore || 88.4}
+              percentage={overallKpiScore}
               size={120}
               strokeWidth={10}
               label="Health"
@@ -229,7 +230,7 @@ export const DashboardPage: React.FC = () => {
                 Overall KPI Rating
               </span>
               <span className="text-xl font-black text-white">
-                {stats?.overallKpiScore >= 85 ? 'EXCELLENT' : stats?.overallKpiScore >= 70 ? 'GOOD' : 'WARNING'}
+                {overallKpiScore >= 85 ? 'EXCELLENT' : overallKpiScore >= 70 ? 'GOOD' : 'WARNING'}
               </span>
               <span className="text-[11px] text-emerald-300 flex items-center gap-1 mt-1 font-medium">
                 <TrendingUp className="w-3.5 h-3.5" />
